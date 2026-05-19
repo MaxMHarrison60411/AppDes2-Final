@@ -1,0 +1,129 @@
+@model LibraryMS.ViewModels.BookViewModel
+@{
+    ViewData["Title"] = "Edit Book";
+    var genres = new[] { "Fiction", "Non-Fiction", "Science", "Technology", "History",
+                         "Biography", "Self-Help", "Fantasy", "Mystery", "Romance",
+                         "Children", "Academic", "Reference", "Other" };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-pencil-square text-warning"></i>
+                <span>Edit Book</span>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="PublishedYear" class="form-label fw-semibold"></label>
+                            <input asp-for="PublishedYear" type="number" class="form-control" min="1000" max="2100" />
+                            <span asp-validation-for="PublishedYear" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Author" class="form-label fw-semibold"></label>
+                            <input asp-for="Author" class="form-control" />
+                            <span asp-validation-for="Author" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ISBN" class="form-label fw-semibold"></label>
+                            <input asp-for="ISBN" class="form-control" maxlength="13" />
+                            <span asp-validation-for="ISBN" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Genre" class="form-label fw-semibold"></label>
+                            <select asp-for="Genre" class="form-select">
+                                <option value="">— Select genre —</option>
+                                @foreach (var g in genres)
+                                {
+                                    <option value="@g">@g</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Genre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TotalCopies" class="form-label fw-semibold"></label>
+                            <input asp-for="TotalCopies" type="number" class="form-control" min="1" />
+                            <span asp-validation-for="TotalCopies" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Cover Image -->
+                        <div class="col-md-6">
+                            <label asp-for="CoverImage" class="form-label fw-semibold"></label>
+                            @if (!string.IsNullOrEmpty(Model.ExistingCoverImagePath))
+                            {
+                                <div class="mb-2">
+                                    <img src="@Model.ExistingCoverImagePath" alt="Current cover"
+                                         class="rounded border" style="height:80px;" />
+                                    <small class="text-muted d-block">Current cover</small>
+                                </div>
+                            }
+                            <input asp-for="CoverImage" type="file" class="form-control"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   onchange="previewCover(this)" />
+                            <div class="form-text">Leave blank to keep current image.</div>
+                            <img id="coverPreview" class="mt-2 rounded border d-none"
+                                 style="max-height:100px;" alt="Preview" />
+                        </div>
+
+                        <!-- Book File -->
+                        <div class="col-md-6">
+                            <label asp-for="BookFile" class="form-label fw-semibold"></label>
+                            @if (!string.IsNullOrEmpty(Model.ExistingFilePath))
+                            {
+                                <div class="mb-2">
+                                    <a href="@Model.ExistingFilePath" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> View Current File
+                                    </a>
+                                </div>
+                            }
+                            <input asp-for="BookFile" type="file" class="form-control"
+                                   accept="application/pdf,.epub" />
+                            <div class="form-text">Leave blank to keep current file.</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewCover(input) {
+            const preview = document.getElementById('coverPreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { preview.src = e.target.result; preview.classList.remove('d-none'); };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

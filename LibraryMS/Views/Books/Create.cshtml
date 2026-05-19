@@ -1,0 +1,164 @@
+@model LibraryMS.ViewModels.BookViewModel
+@{
+    ViewData["Title"] = "Add New Book";
+    var genres = new[] { "Fiction", "Non-Fiction", "Science", "Technology", "History",
+                         "Biography", "Self-Help", "Fantasy", "Mystery", "Romance",
+                         "Children", "Academic", "Reference", "Other" };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle text-primary"></i>
+                <span>Add New Book</span>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data"
+                      id="bookForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Server-side validation summary -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+
+                    <div class="row g-3">
+
+                        <!-- Title -->
+                        <div class="col-md-8">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control"
+                                   placeholder="e.g. The Great Gatsby" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Year -->
+                        <div class="col-md-4">
+                            <label asp-for="PublishedYear" class="form-label fw-semibold"></label>
+                            <input asp-for="PublishedYear" type="number" class="form-control"
+                                   min="1000" max="2100" />
+                            <span asp-validation-for="PublishedYear" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Author -->
+                        <div class="col-md-6">
+                            <label asp-for="Author" class="form-label fw-semibold"></label>
+                            <input asp-for="Author" class="form-control"
+                                   placeholder="e.g. F. Scott Fitzgerald" />
+                            <span asp-validation-for="Author" class="text-danger small"></span>
+                        </div>
+
+                        <!-- ISBN -->
+                        <div class="col-md-6">
+                            <label asp-for="ISBN" class="form-label fw-semibold"></label>
+                            <input asp-for="ISBN" class="form-control"
+                                   placeholder="10 or 13 digit ISBN" maxlength="13" />
+                            <span asp-validation-for="ISBN" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Genre -->
+                        <div class="col-md-6">
+                            <label asp-for="Genre" class="form-label fw-semibold"></label>
+                            <select asp-for="Genre" class="form-select">
+                                <option value="">— Select genre —</option>
+                                @foreach (var g in genres)
+                                {
+                                    <option value="@g">@g</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Genre" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Total Copies -->
+                        <div class="col-md-6">
+                            <label asp-for="TotalCopies" class="form-label fw-semibold"></label>
+                            <input asp-for="TotalCopies" type="number" class="form-control"
+                                   min="1" max="10000" />
+                            <span asp-validation-for="TotalCopies" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="Short book summary (optional)"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Cover Image Upload -->
+                        <div class="col-md-6">
+                            <label asp-for="CoverImage" class="form-label fw-semibold"></label>
+                            <input asp-for="CoverImage" type="file" class="form-control"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   id="coverInput" onchange="previewCover(this)" />
+                            <div class="form-text">JPEG, PNG or WebP — max 50 MB</div>
+                            <span asp-validation-for="CoverImage" class="text-danger small"></span>
+                            <!-- Live preview -->
+                            <img id="coverPreview" class="mt-2 rounded border d-none"
+                                 style="max-height:120px;max-width:100%;" alt="Cover preview" />
+                        </div>
+
+                        <!-- Book File Upload -->
+                        <div class="col-md-6">
+                            <label asp-for="BookFile" class="form-label fw-semibold"></label>
+                            <input asp-for="BookFile" type="file" class="form-control"
+                                   accept="application/pdf,.epub" id="fileInput" />
+                            <div class="form-text">PDF or EPUB — max 50 MB</div>
+                            <span asp-validation-for="BookFile" class="text-danger small"></span>
+                            <div id="fileNameDisplay" class="mt-1 text-muted small"></div>
+                        </div>
+
+                    </div><!-- /row -->
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Save Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // ── Live cover image preview ────────────────────────────────
+        function previewCover(input) {
+            const preview = document.getElementById('coverPreview');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+
+                // Client-side size check (server also validates)
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('File exceeds 50 MB limit.');
+                    input.value = '';
+                    preview.classList.add('d-none');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.classList.add('d-none');
+            }
+        }
+
+        // ── Show selected book file name ────────────────────────────
+        document.getElementById('fileInput').addEventListener('change', function () {
+            const display = document.getElementById('fileNameDisplay');
+            display.textContent = this.files[0]
+                ? `Selected: ${this.files[0].name} (${(this.files[0].size / 1024 / 1024).toFixed(1)} MB)`
+                : '';
+        });
+    </script>
+}

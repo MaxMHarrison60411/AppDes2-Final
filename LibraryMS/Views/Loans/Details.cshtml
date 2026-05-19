@@ -1,0 +1,89 @@
+@model LibraryMS.Models.Loan
+@{
+    ViewData["Title"] = "Loan Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-arrow-left-right me-2 text-warning"></i>Loan #@Model.Id</span>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+            <div class="card-body">
+
+                <!-- Status banner -->
+                @{
+                    var (bannerClass, bannerIcon, bannerText) = Model.Status switch {
+                        LibraryMS.Models.LoanStatus.Active   => ("alert-primary",  "bi-hourglass-split", "This loan is active."),
+                        LibraryMS.Models.LoanStatus.Returned => ("alert-success",  "bi-check-circle",    "Book has been returned."),
+                        LibraryMS.Models.LoanStatus.Overdue  => ("alert-danger",   "bi-exclamation-triangle", "This loan is overdue!"),
+                        LibraryMS.Models.LoanStatus.Lost     => ("alert-dark",     "bi-x-circle",        "Book marked as lost."),
+                        _ => ("alert-secondary", "bi-question", "Unknown status.")
+                    };
+                }
+                <div class="alert @bannerClass mb-4">
+                    <i class="bi @bannerIcon me-2"></i>@bannerText
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Book</div>
+                        <div class="fw-semibold">@Model.Book?.Title</div>
+                        <div class="text-muted small">by @Model.Book?.Author</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Member</div>
+                        <div class="fw-semibold">@Model.Member?.FullName</div>
+                        <div class="text-muted small">@Model.Member?.MembershipNumber</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="small text-muted">Loan Date</div>
+                        <div class="fw-semibold">@Model.LoanDate.ToString("MMM dd, yyyy")</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="small text-muted">Due Date</div>
+                        <div class="fw-semibold @(Model.IsOverdue ? "text-danger" : "")">
+                            @Model.DueDate.ToString("MMM dd, yyyy")
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="small text-muted">Return Date</div>
+                        <div class="fw-semibold">
+                            @(Model.ReturnDate.HasValue ? Model.ReturnDate.Value.ToString("MMM dd, yyyy") : "Not returned")
+                        </div>
+                    </div>
+                    @if (Model.Fine.HasValue && Model.Fine > 0)
+                    {
+                        <div class="col-sm-4">
+                            <div class="small text-muted">Fine</div>
+                            <div class="fw-semibold text-danger fs-5">$@Model.Fine.Value.ToString("0.00")</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <div class="col-12">
+                            <div class="small text-muted">Notes</div>
+                            <div>@Model.Notes</div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Status == LibraryMS.Models.LoanStatus.Active ||
+                     Model.Status == LibraryMS.Models.LoanStatus.Overdue)
+                {
+                    <hr />
+                    <form asp-action="Return" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Mark this book as returned?')">
+                            <i class="bi bi-check2-circle me-1"></i> Process Return
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+@model LibraryMS.ViewModels.LoanViewModel
+@{
+    ViewData["Title"] = "Issue Loan";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-arrow-left-right text-warning"></i>
+                <span>Issue a Book Loan</span>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row g-3">
+                        <!-- Book -->
+                        <div class="col-12">
+                            <label asp-for="BookId" class="form-label fw-semibold">Book</label>
+                            <select asp-for="BookId" class="form-select">
+                                <option value="">— Select a book —</option>
+                                @if (Model.AvailableBooks != null)
+                                {
+                                    @foreach (var book in Model.AvailableBooks)
+                                    {
+                                        <option value="@book.Id">
+                                            @book.Title — @book.Author (@book.AvailableCopies available)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="BookId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Member -->
+                        <div class="col-12">
+                            <label asp-for="MemberId" class="form-label fw-semibold">Member</label>
+                            <select asp-for="MemberId" class="form-select">
+                                <option value="">— Select a member —</option>
+                                @if (Model.AvailableMembers != null)
+                                {
+                                    @foreach (var member in Model.AvailableMembers)
+                                    {
+                                        <option value="@member.Id">
+                                            @member.FullName (@member.MembershipNumber)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="MemberId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Due Date -->
+                        <div class="col-md-6">
+                            <label asp-for="DueDate" class="form-label fw-semibold">Due Date</label>
+                            <input asp-for="DueDate" type="date" class="form-control"
+                                   min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DueDate" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="col-12">
+                            <label asp-for="Notes" class="form-label fw-semibold">
+                                Notes <span class="text-muted fw-normal">(optional)</span>
+                            </label>
+                            <textarea asp-for="Notes" class="form-control" rows="2"
+                                      placeholder="Any special notes about this loan…"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Info box -->
+                    <div class="alert alert-info mt-3 mb-0 small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Default loan period is 14 days. Fines are $0.50/day after the due date.
+                    </div>
+
+                    <hr class="my-4" />
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg me-1"></i> Issue Loan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

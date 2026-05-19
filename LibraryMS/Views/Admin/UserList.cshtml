@@ -1,0 +1,122 @@
+@model IEnumerable<LibraryMS.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "User Management";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-person-gear me-2"></i>User Management</h4>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Create User
+        </a>
+    }
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <th class="text-end">Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var roles = userRoles != null && userRoles.ContainsKey(u.Id) ? userRoles[u.Id] : new List<string>();
+                        var role  = roles.FirstOrDefault() ?? "No Role";
+                        var isSelf = u.UserName == User.Identity!.Name;
+
+                        <tr class="@(!u.IsActive ? "opacity-50" : "")">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center
+                                                justify-content-center fw-bold"
+                                         style="width:36px;height:36px;flex-shrink:0;font-size:.85rem;">
+                                        @u.FirstName.Substring(0, 1)
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">
+                                            @u.FullName
+                                            @if (isSelf) { <span class="badge bg-secondary ms-1">You</span> }
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@u.Email</td>
+                            <td>
+                                @{
+                                    var roleBadge = role switch {
+                                        "SuperAdmin" => "bg-danger",
+                                        "Admin"      => "bg-warning text-dark",
+                                        "User"       => "bg-info text-dark",
+                                        _            => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge @roleBadge">@role</span>
+                            </td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td><small>@u.CreatedAt.ToString("MMM dd, yyyy")</small></td>
+
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <td class="text-end">
+                                    @if (!isSelf)
+                                    {
+                                        <!-- Toggle active/inactive -->
+                                        <form asp-action="ToggleUser" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@u.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-sm @(u.IsActive ? "btn-outline-secondary" : "btn-outline-success")"
+                                                    title="@(u.IsActive ? "Deactivate" : "Activate")"
+                                                    onclick="return confirm('@(u.IsActive ? "Deactivate" : "Activate") this user?')">
+                                                <i class="bi @(u.IsActive ? "bi-person-dash" : "bi-person-check")"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Change role -->
+                                        <form asp-action="ChangeRole" method="post" class="d-inline ms-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@u.Id" />
+                                            <select name="newRole" class="form-select form-select-sm d-inline-block w-auto"
+                                                    onchange="this.form.submit()" title="Change role">
+                                                <option value="User"       selected="@(role == "User"       ? "selected" : null)">User</option>
+                                                <option value="Admin"      selected="@(role == "Admin"      ? "selected" : null)">Admin</option>
+                                                <option value="SuperAdmin" selected="@(role == "SuperAdmin" ? "selected" : null)">SuperAdmin</option>
+                                            </select>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
